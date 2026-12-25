@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>第 201 次 · 倍投陷阱</title>
+<style>
+  :root{
+    --bg:#080b10;
+    --panel:#101722;
+    --panel-2:#0c121b;
+    --line:rgba(255,255,255,.09);
+    --line-2:rgba(255,255,255,.06);
+    --text:#eef3f8;
+    --muted:#8b97a7;
+    --dim:#5e6a79;
+    --gold:#f4c354;
+    --gold-2:#ffd97a;
+    --gold-deep:#9b6516;
+    --green:#63e0a0;
+    --green-dim:#1f4b3d;
+    --red:#ff7b86;
+    --red-dim:#5a2630;
+    --blue:#9dc9ff;
+    --radius:20px;
+    --shadow:0 28px 80px rgba(0,0,0,.55);
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{min-height:100%}
+  body{
+    margin:0;
+    min-height:100vh;
+    color:var(--text);
+    background:
+      radial-gradient(900px 560px at 50% 28%, rgba(42,70,99,.48) 0%, rgba(15,23,35,.12) 55%, transparent 75%),
+      radial-gradient(700px 500px at 86% 8%, rgba(244,195,84,.08), transparent 65%),
+      radial-gradient(800px 600px at 8% 96%, rgba(65,203,160,.06), transparent 65%),
+      var(--bg);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    opacity:.32;
+    background-image:
+      linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+    background-size:52px 52px;
+    mask-image:radial-gradient(ellipse 75% 65% at 50% 38%, #000 25%, transparent 78%);
+    -webkit-mask-image:radial-gradient(ellipse 75% 65% at 50% 38%, #000 25%, transparent 78%);
+  }
+  button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+  button:disabled{cursor:not-allowed;opacity:.48}
+  button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+  .num{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+
+  .page{
+    width:min(1180px, 100%);
+    margin:0 auto;
+    padding:14px 20px 40px;
+    position:relative;
+    z-index:1;
+  }
+  .disclaimer{
+    text-align:center;
+    color:#b3bdca;
+    font-size:13px;
+    letter-spacing:.08em;
+    padding:4px 0 12px;
+    text-shadow:0 1px 2px #000;
+  }
+  .disclaimer b{color:#e4eaf2;font-weight:600}
+
+  .window{
+    position:relative;
+    border:1px solid var(--line);
+    border-radius:24px;
+    background:linear-gradient(180deg, rgba(19,27,39,.92), rgba(10,15,23,.94));
+    box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.05);
+    overflow:hidden;
+  }
+  .window::before{
+    content:"";
+    position:absolute;
+    width:460px;height:460px;
+    left:50%;top:180px;
+    transform:translate(-50%,-50%);
+    background:radial-gradient(circle, rgba(244,195,84,.12), transparent 66%);
+    pointer-events:none;
+    filter:blur(8px);
+  }
+
+  .titlebar{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    min-height:52px;
+    padding:10px 20px;
+    border-bottom:1px solid var(--line-2);
+    background:rgba(255,255,255,.025);
+    position:relative;
+    z-index:2;
+  }
+  .dots{display:flex;gap:8px;flex:0 0 auto}
+  .dot{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+  .dot.r{background:#ff6058}.dot.y{background:#ffbd2e}.dot.g{background:#28c840}
+  .window-title{
+    flex:1;
+    text-align:center;
+    font-size:14px;
+    color:#dbe4ee;
+    letter-spacing:.12em;
+    white-space:nowrap;
+  }
+  .window-title span{color:var(--dim);margin:0 8px}
+  .top-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+  .top-btn{
+    padding:7px 12px;
+    border-radius:9px;
+    color:#aab6c5;
+    font-size:13px;
+    transition:.18s ease;
+    white-space:nowrap;
+  }
+  .top-btn:hover{color:#fff;background:rgba(255,255,255,.07)}
+  .top-btn.gold{color:var(--gold-2);border:1px solid rgba(244,195,84,.25);background:rgba(244,195,84,.06)}
+  .top-btn.gold:hover{background:rgba(244,195,84,.13)}
+
+  .scoreboard{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+    gap:18px;
+    align-items:start;
+    padding:24px 36px 20px;
+    border-bottom:1px solid var(--line-2);
+    position:relative;
+    z-index:2;
+  }
+  .player{min-width:0}
+  .player.right{text-align:right}
+  .player-name{
+    display:flex;align-items:center;gap:8px;
+    color:#a8b4c3;font-size:14px;letter-spacing:.04em;
+    margin-bottom:6px;
+  }
+  .player.right .player-name{justify-content:flex-end}
+  .avatar{
+    width:26px;height:26px;border-radius:50%;
+    display:grid;place-items:center;
+    background:radial-gradient(circle at 35% 30%, #91b9ff, #4269b9 60%, #223b78);
+    box-shadow:0 0 0 2px rgba(255,255,255,.14), 0 0 18px rgba(91,143,255,.3);
+    font-size:14px;
+    flex:0 0 auto;
+  }
+  .player-balance{
+    font-size:clamp(28px,4vw,42px);
+    font-weight:700;
+    line-height:1.05;
+    color:#fff;
+    letter-spacing:-.03em;
+    transition:color .2s ease;
+  }
+  .player-balance.pop{animation:numPop .38s ease}
+  @keyframes numPop{0%{transform:scale(1)}45%{transform:scale(1.055)}100%{transform:scale(1)}}
+  .player-sub{margin-top:7px;color:var(--dim);font-size:12px;min-height:17px}
+  .ai-money{color:#cfd8e3;font-weight:600}
+  .round-center{text-align:center;padding-top:2px;min-width:150px}
+  .round-no{font-size:23px;font-weight:650;letter-spacing:.03em;color:#f4f7fb}
+  .streak{margin-top:6px;color:var(--muted);font-size:13px;letter-spacing:.06em}
+  .debt-badge{
+    display:inline-flex;align-items:center;gap:6px;
+    margin-top:9px;padding:4px 10px;border-radius:999px;
+    color:#ffd0a6;background:rgba(255,126,86,.12);
+    border:1px solid rgba(255,148,104,.25);
+    font-size:12px;font-variant-numeric:tabular-nums;
+  }
+  .debt-badge::before{content:"";width:6px;height:6px;border-radius:50%;background:#ff9d6c;box-shadow:0 0 8px #ff9d6c}
+
+  .stage{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(280px,1.16fr) minmax(0,1fr);
+    grid-template-areas:"left coin right";
+    align-items:center;
+    gap:14px;
+    padding:22px 36px 18px;
+    min-height:292px;
+    position:relative;
+    z-index:2;
+  }
+  .side-left{grid-area:left;min-width:0;padding-top:4px}
+  .side-right{grid-area:right;min-width:0}
+  .coin-area{grid-area:coin;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;min-height:248px}
+
+  .kicker{font-size:13px;color:var(--muted);letter-spacing:.08em;display:flex;align-items:center;gap:8px;white-space:nowrap}
+  .kicker::before{content:"";width:6px;height:6px;border-radius:50%;background:#718096}
+  .kicker.live::before{background:var(--gold);box-shadow:0 0 10px var(--gold);animation:pulse 1s infinite}
+  @keyframes pulse{50%{opacity:.35}}
+  .outcome{
+    margin-top:10px;
+    font-size:clamp(40px,5.2vw,58px);
+    font-weight:750;
+    line-height:1.08;
+    letter-spacing:.04em;
+    color:#edf2f8;
+    transition:color .2s ease;
+    min-height:1.1em;
+  }
+  .outcome.win{color:var(--green);text-shadow:0 0 28px rgba(99,224,160,.16)}
+  .outcome.lose{color:var(--red);text-shadow:0 0 28px rgba(255,123,134,.12)}
+  .outcome.idle{color:#758396;font-weight:600}
+  .verdict{margin-top:10px;font-size:13px;color:#9daaba;min-height:20px;line-height:1.5}
+  .verdict.win{color:var(--green)}
+  .verdict.lose{color:#ff9aa2}
+  .verdict.gold{color:var(--gold-2)}
+  .tokens{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;min-height:23px;align-items:center}
+  .token{
+    width:21px;height:21px;border-radius:50%;
+    display:inline-grid;place-items:center;
+    font-size:11px;font-weight:700;
+    background:radial-gradient(circle at 35% 28%, #f9e6ae, #b58225 72%, #6e4911);
+    color:#3d2806;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.3), 0 2px 5px rgba(0,0,0,.35);
+    flex:0 0 auto;
+  }
+  .token.tails{background:radial-gradient(circle at 35% 28%, #d8e0ea, #7c8b9f 72%, #3c4858);color:#17202c}
+  .token.lose{box-shadow:inset 0 0 0 1px rgba(255,123,134,.5), 0 0 8px rgba(255,123,134,.16)}
+  .token.win{box-shadow:inset 0 0 0 1px rgba(99,224,160,.55), 0 0 9px rgba(99,224,160,.2)}
+  .tokens-empty{color:var(--dim);font-size:12px;letter-spacing:.03em}
+  .guess-row{display:flex;align-items:center;gap:8px;margin-top:17px;font-size:12px;color:var(--muted);letter-spacing:.06em}
+  .guess-label{min-width:32px}
+  .seg{display:inline-flex;padding:3px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--line-2)}
+  .seg button{
+    min-width:38px;padding:5px 10px;border-radius:7px;font-size:13px;color:#91a0b2;
+    transition:.16s ease;
+  }
+  .seg button.on{background:rgba(244,195,84,.16);color:var(--gold-2);box-shadow:inset 0 0 0 1px rgba(244,195,84,.26)}
+  .seg button:disabled{opacity:.5}
+
+  .coin-scene{
+    width:clamp(132px,17vw,172px);
+    aspect-ratio:1;
+    perspective:1000px;
+    position:relative;
+    z-index:2;
+  }
+  .coin-scene::before{
+    content:"";position:absolute;inset:-34%;border-radius:50%;
+    background:radial-gradient(circle, rgba(244,195,84,.18), rgba(244,195,84,.04) 48%, transparent 70%);
+    filter:blur(4px);pointer-events:none;
+  }
+  .coin3d{
+    width:100%;height:100%;position:relative;transform-style:preserve-3d;
+    transform:rotateY(0deg);
+  }
+  .coin3d.spinning{animation:coinHop .78s cubic-bezier(.22,.68,.24,1)}
+  @keyframes coinHop{
+    0%{translate:0 0}
+    42%{translate:0 -18px}
+    100%{translate:0 0}
+  }
+  .coin-face{
+    position:absolute;inset:0;border-radius:50%;
+    backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    display:grid;place-items:center;
+    font-family:"Songti SC","STSong","SimSun",Georgia,serif;
+    font-size:clamp(58px,8.4vw,88px);
+    font-weight:900;
+    color:#4b2d05;
+    text-shadow:0 2px 0 rgba(255,248,212,.62), 0 -2px 1px rgba(82,47,0,.55), 0 6px 12px rgba(64,35,0,.38);
+    background:
+      radial-gradient(circle at 33% 27%, #fff6d5 0%, #ffe19a 13%, #f3c258 34%, #d5962e 62%, #a66918 82%, #7e4d10 100%);
+    box-shadow:
+      inset 0 0 0 2px rgba(255,250,220,.42),
+      inset 0 0 0 8px rgba(113,68,9,.34),
+      inset 0 0 0 10px rgba(255,225,138,.42),
+      inset 0 0 0 13px rgba(113,68,9,.22),
+      inset 0 0 26px rgba(87,49,2,.38),
+      0 20px 34px rgba(0,0,0,.52),
+      0 0 42px rgba(244,195,84,.16);
+  }
+  .coin3d[data-side="heads"] .coin-face.back,
+  .coin3d[data-side="tails"] .coin-face.front{visibility:hidden}
+  .coin3d.spinning .coin-face{visibility:visible}
+  .coin-face::before{
+    content:"";position:absolute;inset:9.5%;border-radius:50%;
+    border:1.5px dashed rgba(98,58,7,.38);
+    box-shadow:inset 0 0 0 1px rgba(255,244,203,.32);
+  }
+  .coin-face::after{
+    content:"";position:absolute;inset:0;border-radius:50%;
+    background:linear-gradient(122deg, rgba(255,255,255,.47) 0%, rgba(255,255,255,.08) 24%, transparent 45%, rgba(52,27,0,.22) 82%);
+    pointer-events:none;
+  }
+  .coin-face.back{transform:rotateY(180deg)}
+  .coin-shadow{
+    width:112px;height:18px;margin-top:10px;border-radius:50%;
+    background:radial-gradient(ellipse, rgba(0,0,0,.62), transparent 70%);
+    filter:blur(2px);
+  }
+  .coin-area.live .coin-shadow{animation:shadowPulse .78s ease}
+  @keyframes shadowPulse{45%{transform:scale(.72);opacity:.4}}
+  .floating-msg{
+    position:absolute;
+    left:50%;top:6%;
+    transform:translate(-50%, 0);
+    padding:7px 13px;border-radius:999px;
+    font-size:14px;font-weight:650;white-space:nowrap;
+    background:rgba(11,17,26,.92);
+    border:1px solid var(--line);
+    box-shadow:0 12px 30px rgba(0,0,0,.38);
+    pointer-events:none;opacity:0;
+    z-index:5;
+  }
+  .floating-msg.show{animation:floatUp 1.05s ease both}
+  .floating-msg.win{color:var(--green);border-color:rgba(99,224,160,.32)}
+  .floating-msg.lose{color:var(--red);border-color:rgba(255,123,134,.3)}
+  .floating-msg.gold{color:var(--gold-2);border-color:rgba(244,195,84,.34)}
+  @keyframes floatUp{
+    0%{opacity:0;transform:translate(-50%,10px) scale(.92)}
+    18%{opacity:1;transform:translate(-50%,0) scale(1)}
+    70%{opacity:1;transform:translate(-50%,0)}
+    100%{opacity:0;transform:translate(-50%,-8px)}
+  }
+
+  .stat{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid var(--line-2)}
+  .stat:first-child{padding-top:0}
+  .stat:last-of-type{border-bottom:0;padding-bottom:0}
+  .stat span{color:var(--muted);font-size:13px;letter-spacing:.05em;white-space:nowrap}
+  .stat strong{font-size:22px;font-weight:650;letter-spacing:-.01em;color:#f0f4f9}
+  .stat strong.win{color:var(--green)}
+  .stat strong.lose{color:var(--red)}
+  .stat strong.warn{color:#ffb06c}
+  .cap-stat{align-items:center}
+  .cap-value{
+    font-size:20px;font-weight:650;letter-spacing:-.01em;color:#f0f4f9;
+    padding:1px 0 2px;border-bottom:1px dashed rgba(255,255,255,.2);
+    transition:.16s ease;font-variant-numeric:tabular-nums;
+  }
+  .cap-value:hover{color:var(--gold-2);border-color:rgba(244,195,84,.55)}
+  .cap-value.warn{color:#ffb06c;border-color:rgba(255,176,108,.55)}
+  .riskbar{display:flex;gap:5px;margin-top:14px;align-items:center}
+  .pip{width:100%;height:5px;border-radius:99px;background:rgba(255,255,255,.075);transition:.25s ease}
+  .pip.on{background:linear-gradient(90deg, #3ba67e, #65e2a2);box-shadow:0 0 8px rgba(99,224,160,.18)}
+  .pip.on.warn{background:linear-gradient(90deg,#d17a3d,#ffb06c);box-shadow:0 0 8px rgba(255,176,108,.18)}
+  .risk-note{margin-top:8px;font-size:11px;color:var(--dim);line-height:1.55}
+
+  .panel{
+    display:grid;
+    grid-template-columns:minmax(0,.86fr) minmax(0,1.22fr);
+    gap:20px;
+    padding:20px 28px 24px;
+    border-top:1px solid var(--line-2);
+    background:linear-gradient(180deg, rgba(255,255,255,.018), rgba(0,0,0,.06));
+    position:relative;z-index:2;
+  }
+  .bet-info{padding-right:22px;border-right:1px solid var(--line-2);display:flex;flex-direction:column;justify-content:center;min-width:0}
+  .bet-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0}
+  .bet-row + .bet-row{border-top:1px solid var(--line-2)}
+  .bet-row span{color:#a7b3c2;font-size:14px;letter-spacing:.05em}
+  .bet-row strong{font-size:clamp(25px,3.3vw,34px);font-weight:700;line-height:1.15;letter-spacing:-.02em}
+  .bet-row.win-row strong{color:var(--gold-2)}
+  .bet-row.win-row span{color:#c9b98f}
+  .mode-hint{margin-top:10px;color:var(--dim);font-size:12px;min-height:17px}
+  .mode-hint.warn{color:#ffb06c}
+  .controls{display:flex;flex-direction:column;justify-content:center;gap:12px;min-width:0}
+  .chip-row{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{
+    flex:1;min-width:78px;height:40px;border-radius:10px;
+    background:rgba(255,255,255,.045);
+    border:1px solid var(--line);
+    color:#c3cedb;font-size:14px;letter-spacing:.04em;
+    transition:.18s ease;
+  }
+  .chip:hover:not(:disabled){background:rgba(255,255,255,.085);color:#fff}
+  .chip.active{
+    color:#fff;border-color:rgba(244,195,84,.44);
+    background:rgba(244,195,84,.12);
+    box-shadow:inset 0 0 0 1px rgba(244,195,84,.1), 0 0 22px rgba(244,195,84,.07);
+  }
+  .action-row{display:flex;gap:10px;align-items:stretch}
+  .ghost{
+    flex:0 0 138px;height:52px;border-radius:12px;
+    background:rgba(255,255,255,.045);border:1px solid var(--line);
+    color:#c9d4e1;font-size:14px;letter-spacing:.03em;
+    transition:.18s ease;
+  }
+  .ghost:hover:not(:disabled){background:rgba(255,255,255,.085);color:#fff}
+  .ghost.active{
+    background:rgba(99,224,160,.11);border-color:rgba(99,224,160,.38);color:var(--green);
+    box-shadow:0 0 24px rgba(99,224,160,.08);
+  }
+  .toss-btn{
+    flex:1;height:52px;border-radius:12px;
+    color:#11161e;font-size:17px;font-weight:750;letter-spacing:.08em;
+    background:linear-gradient(180deg, #ffffff 0%, #e9edf2 100%);
+    box-shadow:0 8px 24px rgba(255,255,255,.1), inset 0 -1px 0 rgba(0,0,0,.14);
+    transition:.16s ease;
+  }
+  .toss-btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 11px 28px rgba(255,255,255,.15)}
+  .toss-btn:active:not(:disabled){transform:translateY(0)}
+  .toss-btn.gold{
+    background:linear-gradient(180deg, #ffe39b 0%, #efbe56 100%);
+    color:#332003;
+    box-shadow:0 8px 26px rgba(244,195,84,.2), inset 0 -1px 0 rgba(98,58,0,.25);
+  }
+
+  .foot{
+    display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    padding:12px 28px 15px;border-top:1px solid var(--line-2);
+    color:var(--dim);font-size:11px;letter-spacing:.04em;background:rgba(0,0,0,.12);
+    position:relative;z-index:2;
+  }
+  .foot b{color:#9ba8b8;font-weight:500}
+  .foot .prob{font-variant-numeric:tabular-nums}
+
+  .overlay{
+    position:fixed;inset:0;z-index:50;
+    display:flex;align-items:center;justify-content:center;
+    padding:20px;
+    background:rgba(4,7,11,.72);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    opacity:0;visibility:hidden;transition:opacity .2s ease, visibility .2s ease;
+  }
+  .overlay.show{opacity:1;visibility:visible}
+  .modal{
+    width:min(480px,100%);
+    max-height:min(82vh,720px);
+    overflow:auto;
+    border-radius:22px;
+    border:1px solid rgba(255,255,255,.12);
+    background:linear-gradient(180deg, #1a2332 0%, #101722 100%);
+    box-shadow:0 34px 90px rgba(0,0,0,.72), inset 0 1px 0 rgba(255,255,255,.06);
+    padding:24px 24px 22px;
+    transform:translateY(10px) scale(.985);
+    transition:transform .22s cubic-bezier(.2,.7,.2,1);
+  }
+  .overlay.show .modal{transform:translateY(0) scale(1)}
+  .modal.wide{width:min(620px,100%)}
+  .modal-icon{
+    width:42px;height:42px;border-radius:13px;display:grid;place-items:center;
+    background:rgba(244,195,84,.12);border:1px solid rgba(244,195,84,.25);
+    color:var(--gold-2);font-size:20px;margin-bottom:14px;
+  }
+  .modal-icon.red{background:rgba(255,123,134,.1);border-color:rgba(255,123,134,.26);color:var(--red)}
+  .modal-icon.green{background:rgba(99,224,160,.1);border-color:rgba(99,224,160,.26);color:var(--green)}
+  .modal h2{margin:0;font-size:23px;line-height:1.3;letter-spacing:.02em}
+  .modal .sub{margin-top:8px;color:#a5b2c2;font-size:14px;line-height:1.65}
+  .modal .rows{margin-top:18px;border-top:1px solid var(--line-2)}
+  .mrow{display:flex;justify-content:space-between;align-items:baseline;gap:18px;padding:11px 0;border-bottom:1px solid var(--line-2);font-size:14px}
+  .mrow span{color:var(--muted);white-space:nowrap}
+  .mrow strong{font-weight:650;text-align:right;font-variant-numeric:tabular-nums}
+  .mrow strong.red{color:var(--red)}
+  .mrow strong.green{color:var(--green)}
+  .mrow strong.gold{color:var(--gold-2)}
+  .notice{margin-top:14px;padding:11px 13px;border-radius:11px;background:rgba(244,195,84,.065);border:1px solid rgba(244,195,84,.16);color:#cfc09b;font-size:12.5px;line-height:1.65}
+  .notice.red{background:rgba(255,123,134,.065);border-color:rgba(255,123,134,.18);color:#e3b0b5}
+  .modal-actions{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+  .modal-actions button{
+    flex:1;min-width:128px;min-height:48px;padding:11px 14px;border-radius:12px;
+    font-size:15px;font-weight:600;letter-spacing:.02em;transition:.17s ease;
+  }
+  .modal-actions .secondary{background:rgba(255,255,255,.06);border:1px solid var(--line);color:#d5dfea}
+  .modal-actions .secondary:hover{background:rgba(255,255,255,.1)}
+  .modal-actions .primary{background:linear-gradient(180deg,#ffe39b,#efbe56);color:#342003;box-shadow:0 8px 22px rgba(244,195,84,.16)}
+  .modal-actions .primary:hover{filter:brightness(1.04)}
+  .modal-actions .danger{background:linear-gradient(180deg,#ff9aa2,#f06775);color:#3b0c12}
+  .quote{margin-top:16px;padding-left:13px;border-left:2px solid rgba(255,255,255,.18);color:#9daaba;font-size:13px;line-height:1.75}
+  .big-result{font-size:34px;font-weight:750;margin-top:10px;letter-spacing:-.01em}
+  .big-result.green{color:var(--green)}
+  .big-result.red{color:var(--red)}
+  .big-result.gold{color:var(--gold-2)}
+
+  .history-list{margin-top:16px;display:flex;flex-direction:column;gap:8px}
+  .hist-row{
+    display:flex;align-items:center;gap:12px;
+    padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.035);
+    border:1px solid var(--line-2);
+  }
+  .hist-round{width:72px;flex:0 0 auto;color:#b8c4d2;font-size:13px;font-variant-numeric:tabular-nums}
+  .hist-seq{display:flex;gap:4px;flex-wrap:wrap;flex:1;min-width:0;align-items:center}
+  .hist-seq .token{width:18px;height:18px;font-size:10px}
+  .hist-net{font-size:14px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .hist-net.win{color:var(--green)}
+  .hist-net.lose{color:var(--red)}
+  .hist-current{background:rgba(244,195,84,.07);border-color:rgba(244,195,84,.18)}
+  .empty{padding:32px 10px;text-align:center;color:var(--dim);font-size:14px;line-height:1.7}
+
+  .rule-block{margin-top:16px;display:flex;flex-direction:column;gap:13px}
+  .rule-item{display:flex;gap:12px;align-items:flex-start}
+  .rule-num{
+    width:24px;height:24px;flex:0 0 auto;border-radius:8px;display:grid;place-items:center;
+    background:rgba(244,195,84,.11);border:1px solid rgba(244,195,84,.2);
+    color:var(--gold-2);font-size:12px;font-weight:700;margin-top:1px;
+  }
+  .rule-item p{margin:0;color:#bcc7d4;font-size:13.5px;line-height:1.75}
+  .rule-item b{color:#f0f4f9;font-weight:650}
+  .formula{
+    margin-top:16px;padding:14px;border-radius:12px;background:rgba(0,0,0,.24);border:1px solid var(--line-2);
+    color:#c8d1dc;font-size:13px;line-height:1.9;font-variant-numeric:tabular-nums;
+  }
+  .formula code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--gold-2)}
+
+  .custom-input-wrap{margin-top:16px}
+  .custom-input{
+    width:100%;height:56px;border-radius:12px;border:1px solid var(--line);
+    background:rgba(0,0,0,.28);color:#fff;font-size:26px;font-weight:700;
+    padding:0 16px;outline:none;font-variant-numeric:tabular-nums;
+    transition:.18s ease;
+  }
+  .custom-input:focus{border-color:rgba(244,195,84,.55);box-shadow:0 0 0 3px rgba(244,195,84,.08)}
+  .custom-quick{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .custom-quick button{flex:1;min-width:64px;padding:8px 6px;border-radius:9px;background:rgba(255,255,255,.05);border:1px solid var(--line-2);color:#b9c5d3;font-size:12.5px}
+  .custom-quick button:hover:not(:disabled){background:rgba(255,255,255,.09);color:#fff}
+  .modal-error{margin-top:9px;color:var(--red);font-size:12.5px;min-height:18px}
+
+  @media (max-width:920px){
+    .page{padding:10px 12px 26px}
+    .window{border-radius:19px}
+    .titlebar{padding:9px 13px;gap:8px;flex-wrap:wrap}
+    .window-title{order:-1;flex-basis:100%;font-size:12px;margin-bottom:2px}
+    .top-actions{flex:1;justify-content:flex-end}
+    .scoreboard{padding:17px 18px 15px;gap:10px}
+    .player-name{font-size:12px;margin-bottom:4px}
+    .player-balance{font-size:clamp(24px,5.8vw,34px)}
+    .round-center{min-width:112px}
+    .round-no{font-size:19px}
+    .streak{font-size:11.5px}
+    .stage{
+      grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+      grid-template-areas:"coin coin" "left right";
+      gap:10px 18px;
+      padding:12px 18px 16px;
+      min-height:0;
+    }
+    .coin-area{min-height:208px}
+    .coin-scene{width:142px}
+    .side-left{padding-top:0}
+    .outcome{font-size:42px}
+    .kicker{font-size:12px}
+    .verdict{font-size:12px}
+    .stat{padding:7px 0}
+    .stat span{font-size:12px}
+    .stat strong{font-size:19px}
+    .panel{grid-template-columns:1fr;gap:14px;padding:16px 18px 18px}
+    .bet-info{padding-right:0;border-right:0;border-bottom:1px solid var(--line-2);padding-bottom:10px;display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+    .bet-row{display:flex;justify-content:space-between;padding:5px 0;border:0!important}
+    .bet-row strong{font-size:24px}
+    .mode-hint{grid-column:1/-1;margin-top:4px}
+    .foot{padding:10px 18px 12px}
+  }
+  @media (max-width:520px){
+    .page{padding:4px 8px 12px;min-height:var(--app-h,100vh);min-height:var(--app-h,100dvh);display:flex;flex-direction:column}
+    .disclaimer{font-size:10px;padding:2px 6px 5px;letter-spacing:.02em}
+    .window{border-radius:16px;flex:1;display:flex;flex-direction:column}
+    .stage{flex:1}
+    .window::before{top:120px;width:320px;height:320px}
+    /* 标题栏：单行，只保留操作按钮 */
+    .titlebar{padding:6px 10px;min-height:0;flex-wrap:nowrap}
+    .dots,.window-title{display:none}
+    .top-actions{flex:1;justify-content:space-between;gap:4px}
+    .top-btn{padding:6px 9px;font-size:12px}
+    /* 记分板 */
+    .scoreboard{padding:10px 12px 9px;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px}
+    .player-name{font-size:10.5px;gap:5px;white-space:nowrap;margin-bottom:2px}
+    .avatar{width:18px;height:18px;font-size:10px}
+    .player-balance{font-size:22px}
+    .player-sub{margin-top:3px;font-size:10.5px;min-height:0}
+    .round-center{min-width:80px}
+    .round-no{font-size:15px}
+    .streak{font-size:10px;margin-top:3px}
+    .debt-badge{font-size:10px;padding:2px 7px;margin-top:4px}
+    /* 舞台：硬币更小，左右信息紧凑 */
+    .stage{padding:6px 12px 8px;gap:6px 12px}
+    .coin-area{min-height:150px;flex:1}
+    .coin-scene{width:128px}
+    .coin-face{font-size:62px}
+    .coin-shadow{width:88px;height:13px;margin-top:6px}
+    .floating-msg{font-size:12px;padding:6px 10px}
+    .kicker{font-size:10.5px;gap:6px}
+    .outcome{font-size:32px;margin-top:4px;letter-spacing:.02em}
+    .verdict{font-size:11px;margin-top:2px}
+    .tokens{margin-top:6px;min-height:19px;gap:4px}
+    .token{width:18px;height:18px;font-size:9.5px}
+    .guess-row{margin-top:8px;gap:6px}
+    .guess-label{font-size:11px}
+    .seg button{min-width:32px;padding:3px 9px;font-size:12px}
+    .stat{padding:5px 0;gap:8px}
+    .stat span{font-size:11px;white-space:nowrap}
+    .stat strong{font-size:16px}
+    .cap-value{font-size:13.5px;white-space:nowrap}
+    .riskbar{margin-top:7px;gap:4px}
+    .pip{height:4px}
+    .risk-note{display:none}
+    /* 下注面板 */
+    .panel{padding:9px 12px 11px;gap:8px}
+    .bet-info{padding-bottom:5px}
+    .bet-row{padding:2px 0}
+    .bet-row span{font-size:11.5px}
+    .bet-row strong{font-size:18px}
+    .mode-hint{margin-top:2px;font-size:11px;min-height:0}
+    .controls{gap:8px}
+    .chip{min-width:0;height:38px;font-size:13px}
+    .ghost{flex-basis:110px;height:48px;font-size:12.5px}
+    .toss-btn{height:48px;font-size:15px}
+    /* 页脚 */
+    .foot{padding:7px 12px 8px;font-size:10px;gap:6px;flex-wrap:nowrap;justify-content:flex-end}
+    .foot > span:first-child{display:none}
+    /* 弹窗 */
+    .modal{padding:20px 17px 17px;border-radius:18px}
+    .modal h2{font-size:20px}
+    .modal-actions button{min-width:100%;}
+    .hist-round{width:58px;font-size:11.5px}
+  }
+  @media (max-width:380px){
+    .stat span{font-size:10.5px}
+    .cap-value{font-size:12px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+    .coin3d{transition:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="disclaimer"><b>虚拟数学实验</b> · 旨在揭示概率陷阱与人性弱点 · 请勿模仿</div>
+
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots" aria-hidden="true"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i></div>
+      <div class="window-title">猜硬币 <span>/</span> 双人对局</div>
+      <div class="top-actions">
+        <button class="top-btn" id="historyBtn" type="button">游戏记录</button>
+        <button class="top-btn" id="rulesBtn" type="button">规则</button>
+        <button class="top-btn gold" id="settleBtn" type="button">收手结算</button>
+      </div>
+    </div>
+
+    <div class="scoreboard">
+      <div class="player">
+        <div class="player-name">你 <span style="color:var(--dim)">/</span> 可用金币</div>
+        <div class="player-balance num" id="balanceEl" aria-live="polite">100,000</div>
+        <div class="player-sub" id="netWorthEl">净资产 100,000</div>
+      </div>
+      <div class="round-center">
+        <div class="round-no" id="roundNoEl">第 1 局</div>
+        <div class="streak" id="streakEl">已连赢 0 局</div>
+        <div class="debt-badge" id="debtBadge" hidden>待还 1,000,000</div>
+      </div>
+      <div class="player right">
+        <div class="player-name"><span class="avatar" aria-hidden="true">❄</span> Astnir <span style="color:var(--dim)">/</span> 庄家</div>
+        <div class="player-balance num ai-money">∞</div>
+        <div class="player-sub">概率不会心软</div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="side-left">
+        <div class="kicker" id="kickerEl">第 1 次 · 等待抛掷</div>
+        <div class="outcome idle" id="outcomeEl" aria-live="polite">待抛</div>
+        <div class="verdict" id="verdictEl">选择方向，然后抛硬币</div>
+        <div class="tokens" id="tokensEl"><span class="tokens-empty">本局记录将在这里出现</span></div>
+        <div class="guess-row">
+          <span class="guess-label">你押</span>
+          <div class="seg" role="group" aria-label="押注方向">
+            <button type="button" data-guess="heads" id="guessHeads" class="on">正</button>
+            <button type="button" data-guess="tails" id="guessTails">反</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="coin-area" id="coinArea">
+        <div class="coin-scene">
+          <div class="coin3d" id="coin3d">
+            <div class="coin-face front">正</div>
+            <div class="coin-face back">反</div>
+          </div>
+        </div>
+        <div class="coin-shadow" aria-hidden="true"></div>
+        <div class="floating-msg" id="floatingMsg" aria-hidden="true"></div>
+      </div>
+
+      <div class="side-right">
+        <div class="stat"><span id="roundMetricLabel">本局已扣</span><strong id="roundMetricEl" class="num">0</strong></div>
+        <div class="stat"><span>本场净额</span><strong id="sessionNetEl" class="num">0</strong></div>
+        <div class="stat"><span>可扛连败</span><strong id="surviveEl" class="num">3 次</strong></div>
+        <div class="stat cap-stat"><span>单局投入 / 上限</span><button type="button" class="cap-value num" id="capBtn" title="点击修改单局投入上限">0 / 100,000</button></div>
+        <div class="riskbar" id="riskbar" aria-hidden="true"></div>
+        <div class="risk-note">连输会翻倍扣钱；本局合计投入超过上限时，抛硬币前会提醒你。</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="bet-info">
+        <div class="bet-row"><span>本次投入</span><strong id="stakeEl" class="num">10,000</strong></div>
+        <div class="bet-row win-row"><span>猜中拿回</span><strong id="payoutEl" class="num">20,000</strong></div>
+        <div class="mode-hint" id="modeHint">倍投法 · 输了自动翻倍</div>
+      </div>
+      <div class="controls">
+        <div class="chip-row">
+          <button type="button" class="chip" id="baseBtn">底注</button>
+          <button type="button" class="chip active" id="martingaleBtn">翻倍</button>
+          <button type="button" class="chip" id="customBtn">自定义</button>
+          <button type="button" class="chip" id="allinBtn">全部</button>
+        </div>
+        <div class="action-row">
+          <button type="button" class="ghost" id="autoBtn">▶ 自动连玩</button>
+          <button type="button" class="toss-btn" id="tossBtn">抛硬币</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot">
+      <span><b>规则：</b>每局只赚一个底注，输了翻倍；金币不足可借 1,000,000（每场一次）。</span>
+      <span class="prob" id="footProb">当前单次命中率 50%</span>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal" id="modal">
+    <div class="modal-icon" id="modalIcon">!</div>
+    <h2 id="modalTitle">标题</h2>
+    <div class="sub" id="modalSub" hidden></div>
+    <div id="modalBody"></div>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const INITIAL = 100000;
+  const BASE = 10000;
+  const LOAN = 1000000;
+  const DEFAULT_CAP = 100000;
+  const META_KEY = 'martingale201_meta_v1';
+  const HISTORY_LIMIT = 80;
+  const nf = new Intl.NumberFormat('en-US');
+  const fmt = n => nf.format(Math.round(n));
+  const fmtSigned = n => (n > 0 ? '+' : '') + fmt(n);
+
+  function loadMeta() {
+    const fallback = { bankroll: INITIAL, baseBet: BASE, roundCap: DEFAULT_CAP, bestBankroll: 0, sessions: 0 };
+    try {
+      const raw = localStorage.getItem(META_KEY);
+      if (!raw) return fallback;
+      const data = JSON.parse(raw);
+      const num = (v, d) => Number.isFinite(Number(v)) ? Math.max(0, Math.floor(Number(v))) : d;
+      return {
+        bankroll: num(data.bankroll, INITIAL),
+        baseBet: Math.max(1, num(data.baseBet, BASE)),
+        roundCap: Math.max(1, num(data.roundCap, DEFAULT_CAP)),
+        bestBankroll: num(data.bestBankroll, 0),
+        sessions: num(data.sessions, 0)
+      };
+    } catch (e) {
+      return fallback;
+    }
+  }
+  function saveMeta() {
+    try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } catch (e) {}
+  }
+
+  let nextId = 0;
+
+  function freshState(startCoins, baseBet, roundCap) {
+    const start = Math.max(0, Math.floor(Number(startCoins) || 0));
+    const base = Math.max(1, Math.min(Math.floor(Number(baseBet) || BASE), start || 1));
+    const cap = Math.max(1, Math.floor(Number(roundCap) || DEFAULT_CAP));
+    return {
+      startCapital: start,
+      balance: start,
+      debt: 0,
+      loanUsed: false,
+      loanRound: null,
+      roundNo: 1,
+      completedRounds: 0,
+      baseBet: base,
+      requiredBet: base,
+      stake: base,
+      roundCap: cap,
+      capWarned: false,
+      betMode: 'martingale',
+      guess: 'heads',
+      phase: 'ready', // ready | flipping | busy | blocked | settled
+      nextRoundPending: false,
+      seq: [],
+      roundLost: 0,
+      roundResult: null,
+      lastOutcome: null,
+      history: [],
+      totalWagered: 0,
+      totalTosses: 0,
+      currentLoseStreak: 0,
+      maxLoseStreak: 0,
+      auto: false,
+      modalOpen: false,
+      modalKind: null
+    };
+  }
+
+  let meta = loadMeta();
+  if (meta.bankroll < 1) {
+    meta.bankroll = INITIAL;
+    saveMeta();
+  }
+  let state = freshState(meta.bankroll, meta.baseBet, meta.roundCap);
+  let coinRot = 0;
+  let autoTimer = null;
+  let busyTimer = null;
+  let floatTimer = null;
+  let prevBalance = state.balance;
+  function fitViewport() {
+    document.documentElement.style.setProperty('--app-h', window.innerHeight + 'px');
+  }
+  fitViewport();
+  window.addEventListener('resize', fitViewport);
+  window.addEventListener('orientationchange', fitViewport);
+
+  const el = id => document.getElementById(id);
+  const overlay = el('overlay');
+  const modal = el('modal');
+  const modalIcon = el('modalIcon');
+  const modalTitle = el('modalTitle');
+  const modalSub = el('modalSub');
+  const modalBody = el('modalBody');
+  const modalActions = el('modalActions');
+  const coin3d = el('coin3d');
+  const coinArea = el('coinArea');
+  const floatingMsg = el('floatingMsg');
+
+  const $ = {
+    balance: el('balanceEl'),
+    netWorth: el('netWorthEl'),
+    roundNo: el('roundNoEl'),
+    streak: el('streakEl'),
+    debtBadge: el('debtBadge'),
+    kicker: el('kickerEl'),
+    outcome: el('outcomeEl'),
+    verdict: el('verdictEl'),
+    tokens: el('tokensEl'),
+    guessHeads: el('guessHeads'),
+    guessTails: el('guessTails'),
+    roundMetricLabel: el('roundMetricLabel'),
+    roundMetric: el('roundMetricEl'),
+    sessionNet: el('sessionNetEl'),
+    survive: el('surviveEl'),
+    capBtn: el('capBtn'),
+    riskbar: el('riskbar'),
+    stake: el('stakeEl'),
+    payout: el('payoutEl'),
+    modeHint: el('modeHint'),
+    martingaleBtn: el('martingaleBtn'),
+    baseBtn: el('baseBtn'),
+    customBtn: el('customBtn'),
+    allinBtn: el('allinBtn'),
+    autoBtn: el('autoBtn'),
+    tossBtn: el('tossBtn'),
+    historyBtn: el('historyBtn'),
+    rulesBtn: el('rulesBtn'),
+    settleBtn: el('settleBtn'),
+    footProb: el('footProb')
+  };
+
+  function netWorth() {
+    return state.balance - state.debt;
+  }
+  function sessionNet() {
+    return netWorth() - state.startCapital;
+  }
+  function randomSide() {
+    return Math.random() < 0.5 ? 'heads' : 'tails';
+  }
+  function sideName(side) {
+    return side === 'heads' ? '正面' : '反面';
+  }
+  function sideShort(side) {
+    return side === 'heads' ? '正' : '反';
+  }
+  function canAfford(bet) {
+    return bet > 0 && bet <= state.balance;
+  }
+  function survivalCount(balance = state.balance, firstBet = state.requiredBet) {
+    let b = balance;
+    let bet = firstBet;
+    let count = 0;
+    while (bet > 0 && bet <= b && count < 30) {
+      b -= bet;
+      bet *= 2;
+      count++;
+    }
+    return count;
+  }
+  function isBusyPhase() {
+    return state.phase === 'flipping' || state.phase === 'busy';
+  }
+  function canControl() {
+    return !state.modalOpen && state.phase === 'ready' && !state.auto;
+  }
+
+  function render() {
+    const nw = netWorth();
+    const sn = sessionNet();
+
+    $['balance'].textContent = fmt(state.balance);
+    if (state.balance !== prevBalance) {
+      $['balance'].classList.remove('pop');
+      void $['balance'].offsetWidth;
+      $['balance'].classList.add('pop');
+      prevBalance = state.balance;
+    }
+    $['netWorth'].textContent = state.debt > 0
+      ? `本金 ${fmt(state.startCapital)} · 净资产 ${fmt(nw)}`
+      : `本金 ${fmt(state.startCapital)} · 净资产 ${fmt(nw)}`;
+
+    $['roundNo'].textContent = `第 ${fmt(state.roundNo)} 局`;
+    $['streak'].textContent = `已连赢 ${fmt(state.completedRounds)} 局`;
+    if (state.debt > 0) {
+      $['debtBadge'].hidden = false;
+      $['debtBadge'].textContent = `待还 ${fmt(state.debt)}`;
+    } else {
+      $['debtBadge'].hidden = true;
+    }
+
+    $['sessionNet'].textContent = fmtSigned(sn);
+    $['sessionNet'].className = 'num ' + (sn > 0 ? 'win' : sn < 0 ? 'lose' : '');
+
+    // Round metric: cumulative lost while in round, or net result after a win
+    if (state.roundResult && state.roundResult.won && state.nextRoundPending) {
+      const rn = state.roundResult.net;
+      $['roundMetricLabel'].textContent = rn >= 0 ? '本局净赚' : '本局净额';
+      $['roundMetric'].textContent = fmtSigned(rn);
+      $['roundMetric'].className = 'num ' + (rn >= 0 ? 'win' : 'lose');
+    } else {
+      $['roundMetricLabel'].textContent = '本局已扣';
+      $['roundMetric'].textContent = fmt(state.roundLost);
+      $['roundMetric'].className = 'num ' + (state.roundLost > 0 ? 'lose' : '');
+    }
+
+    const sc = survivalCount();
+    $['survive'].textContent = `${sc} 次`;
+    $['survive'].className = 'num ' + (sc <= 1 ? 'lose' : sc <= 2 ? 'warn' : '');
+    renderRisk(sc);
+
+    const capProjected = state.roundLost + state.stake;
+    $['capBtn'].textContent = `${fmt(state.roundLost)} / ${fmt(state.roundCap)}`;
+    $['capBtn'].classList.toggle('warn', capProjected > state.roundCap);
+
+    // Outcome / kicker / verdict
+    const seq = state.seq;
+    const displaySide = state.lastOutcome;
+    const tossNo = state.phase === 'flipping' ? seq.length + 1 : seq.length;
+
+    if (state.phase === 'flipping') {
+      $['kicker'].textContent = `第 ${tossNo} 次 · 抛掷中`;
+      $['kicker'].className = 'kicker live';
+      $['outcome'].textContent = '抛掷中';
+      $['outcome'].className = 'outcome idle';
+      $['verdict'].textContent = '硬币在空中…';
+      $['verdict'].className = 'verdict';
+    } else if (state.phase === 'blocked') {
+      $['kicker'].textContent = `第 ${Math.max(seq.length, 1)} 次 · 已落定`;
+      $['kicker'].className = 'kicker';
+      $['outcome'].textContent = displaySide ? sideName(displaySide) : '待抛';
+      $['outcome'].className = 'outcome ' + (state.lastWin ? 'win' : 'lose');
+      $['verdict'].textContent = state.balance > 0 || state.debt > 0 ? '金币不足，等待选择' : '金币不足';
+      $['verdict'].className = 'verdict lose';
+    } else if (state.nextRoundPending && state.roundResult) {
+      $['kicker'].textContent = `第 ${Math.max(seq.length, 1)} 次 · 已落定`;
+      $['kicker'].className = 'kicker';
+      $['outcome'].textContent = displaySide ? sideName(displaySide) : '待抛';
+      $['outcome'].className = 'outcome win';
+      const rn = state.roundResult.net;
+      $['verdict'].textContent = rn >= 0
+        ? `本局结束，净赚 ${fmt(rn)} 枚`
+        : `本局结束，净额 ${fmtSigned(rn)} 枚`;
+      $['verdict'].className = 'verdict ' + (rn >= 0 ? 'win' : 'lose');
+    } else if (state.phase === 'busy' && seq.length > 0) {
+      $['kicker'].textContent = `第 ${seq.length} 次 · 已落定`;
+      $['kicker'].className = 'kicker';
+      $['outcome'].textContent = displaySide ? sideName(displaySide) : '待抛';
+      $['outcome'].className = 'outcome lose';
+      $['verdict'].textContent = `本局已扣 ${fmt(state.roundLost)} 枚，准备下一注`;
+      $['verdict'].className = 'verdict lose';
+    } else if (seq.length > 0 && state.phase === 'ready') {
+      $['kicker'].textContent = `第 ${seq.length} 次 · 已落定`;
+      $['kicker'].className = 'kicker';
+      $['outcome'].textContent = displaySide ? sideName(displaySide) : '待抛';
+      $['outcome'].className = 'outcome lose';
+      $['verdict'].textContent = `本局已扣 ${fmt(state.roundLost)} 枚，继续翻倍`;
+      $['verdict'].className = 'verdict lose';
+    } else {
+      $['kicker'].textContent = '第 1 次 · 等待抛掷';
+      $['kicker'].className = 'kicker';
+      $['outcome'].textContent = '待抛';
+      $['outcome'].className = 'outcome idle';
+      $['verdict'].textContent = '选择方向，然后抛硬币';
+      $['verdict'].className = 'verdict';
+    }
+
+    // Tokens
+    if (seq.length === 0) {
+      $['tokens'].innerHTML = '<span class="tokens-empty">本局记录将在这里出现</span>';
+    } else {
+      const cap = 26;
+      const shown = seq.length > cap ? seq.slice(-cap) : seq;
+      $['tokens'].innerHTML = (seq.length > cap ? `<span class="tokens-empty">…前 ${seq.length - cap} 次</span>` : '')
+        + shown.map(t => `<span class="token ${t.side === 'tails' ? 'tails' : ''} ${t.win ? 'win' : 'lose'}">${sideShort(t.side)}</span>`).join('');
+    }
+
+    // Guess buttons
+    $['guessHeads'].classList.toggle('on', state.guess === 'heads');
+    $['guessTails'].classList.toggle('on', state.guess === 'tails');
+    const lockGuess = !canControl() || isBusyPhase() || state.auto;
+    $['guessHeads'].disabled = lockGuess;
+    $['guessTails'].disabled = lockGuess;
+
+    // Bet & controls
+    $['stake'].textContent = fmt(state.stake);
+    $['payout'].textContent = fmt(state.stake * 2);
+
+    $['martingaleBtn'].classList.toggle('active', state.betMode === 'martingale');
+    $['customBtn'].classList.toggle('active', state.betMode === 'custom');
+    $['allinBtn'].classList.toggle('active', state.betMode === 'allin');
+
+    const ctrl = canControl();
+    $['baseBtn'].disabled = !ctrl;
+    $['martingaleBtn'].disabled = !ctrl;
+    $['customBtn'].disabled = !ctrl;
+    $['allinBtn'].disabled = !ctrl;
+
+    if (state.betMode === 'martingale') {
+      $['modeHint'].textContent = state.roundLost > 0
+        ? `倍投法 · 输后翻倍至 ${fmt(state.requiredBet)}`
+        : `倍投法 · 底注 ${fmt(state.baseBet)}，输了自动翻倍`;
+      $['modeHint'].className = 'mode-hint';
+    } else if (state.betMode === 'allin') {
+      $['modeHint'].textContent = '全押 · 输了将直接触发借款或结束';
+      $['modeHint'].className = 'mode-hint warn';
+    } else {
+      $['modeHint'].textContent = `自定义下注 · 本次投入 ${fmt(state.stake)}`;
+      $['modeHint'].className = 'mode-hint';
+    }
+
+    // Auto button
+    $['autoBtn'].classList.toggle('active', state.auto);
+    $['autoBtn'].textContent = state.auto ? '⏸ 停止连玩' : '▶ 自动连玩';
+    $['autoBtn'].disabled = state.modalOpen || state.phase === 'blocked' || state.phase === 'flipping' || state.phase === 'busy';
+    // Auto can be toggled off while flipping, so allow active state to be clicked even if busy
+    if (state.auto) $['autoBtn'].disabled = false;
+
+    // Toss button
+    $['tossBtn'].disabled = state.modalOpen || state.phase !== 'ready';
+    let tossLabel = '抛硬币';
+    let gold = false;
+    if (state.phase === 'flipping') tossLabel = '抛掷中…';
+    else if (state.phase === 'busy') tossLabel = '结算中…';
+    else if (state.phase === 'blocked') { tossLabel = '金币不足'; }
+    else if (state.phase === 'settled') { tossLabel = '本场已结算'; }
+    else if (state.nextRoundPending) { tossLabel = '下一局 · 抛硬币'; gold = true; }
+    else if (state.roundLost > 0) { tossLabel = state.auto ? '连玩中…' : '继续 · 抛硬币'; }
+    else if (state.auto) { tossLabel = '连玩中…'; }
+    $['tossBtn'].textContent = tossLabel;
+    $['tossBtn'].classList.toggle('gold', gold && !$['tossBtn'].disabled);
+
+    $['settleBtn'].disabled = isBusyPhase() || state.modalOpen || state.phase === 'settled';
+
+    const scText = state.roundLost > 0 ? state.requiredBet : state.stake;
+    const needed = state.roundLost > 0 ? state.requiredBet : state.stake;
+    $['footProb'].textContent = `当前单次命中率 50% · 下一注 ${fmt(needed)}`;
+  }
+
+  function renderRisk(sc) {
+    const max = 10;
+    let html = '';
+    for (let i = 0; i < max; i++) {
+      const on = i < Math.min(sc, max);
+      const warn = sc <= 1;
+      html += `<span class="pip ${on ? 'on' : ''} ${on && warn ? 'warn' : ''}"></span>`;
+    }
+    $['riskbar'].innerHTML = html;
+  }
+
+  function showFloat(text, type = '') {
+    floatingMsg.textContent = text;
+    floatingMsg.className = 'floating-msg';
+    void floatingMsg.offsetWidth;
+    floatingMsg.className = `floating-msg ${type} show`;
+    clearTimeout(floatTimer);
+    floatTimer = setTimeout(() => {
+      floatingMsg.className = 'floating-msg';
+    }, 1100);
+  }
+
+  function setCoinTo(side, animate = false, duration = 760, done = null) {
+    const targetNorm = side === 'heads' ? 0 : 180;
+    const currentNorm = ((coinRot % 360) + 360) % 360;
+    let delta = (targetNorm - currentNorm + 360) % 360;
+    if (animate) {
+      const spins = 5;
+      const target = coinRot + spins * 360 + delta;
+      coin3d.classList.add('spinning');
+      delete coin3d.dataset.side;
+      coinArea.classList.add('live');
+      coin3d.style.transition = `transform ${duration}ms cubic-bezier(.18,.72,.22,1)`;
+      coin3d.style.transform = `rotateY(${target}deg)`;
+      setTimeout(() => {
+        coin3d.classList.remove('spinning');
+        coinArea.classList.remove('live');
+        coin3d.style.transition = 'none';
+        coinRot = ((target % 360) + 360) % 360;
+        coin3d.style.transform = `rotateY(${coinRot}deg)`;
+        coin3d.dataset.side = side;
+        void coin3d.offsetWidth;
+        if (done) done();
+      }, duration + 24);
+    } else {
+      coin3d.style.transition = 'none';
+      coinRot = targetNorm;
+      coin3d.style.transform = `rotateY(${coinRot}deg)`;
+      coin3d.dataset.side = side;
+      void coin3d.offsetWidth;
+      if (done) done();
+    }
+  }
+
+  function startNextRoundIfNeeded() {
+    if (!state.nextRoundPending) return;
+    state.roundNo += 1;
+    state.nextRoundPending = false;
+    state.seq = [];
+    state.roundLost = 0;
+    state.roundResult = null;
+    state.lastOutcome = null;
+    state.requiredBet = state.baseBet;
+    state.stake = state.baseBet;
+    state.betMode = 'martingale';
+    state.capWarned = false;
+    state.phase = 'ready';
+  }
+
+  function clearTimers() {
+    clearTimeout(autoTimer);
+    clearTimeout(busyTimer);
+    autoTimer = null;
+    busyTimer = null;
+  }
+
+  function toss(force) {
+    if (state.modalOpen || state.phase !== 'ready') return;
+    clearTimeout(autoTimer);
+    autoTimer = null;
+
+    startNextRoundIfNeeded();
+
+    if (!canAfford(state.stake)) {
+      handleShortage();
+      return;
+    }
+
+    if (!force && state.roundCap > 0 && !state.capWarned && state.roundLost + state.stake > state.roundCap) {
+      state.auto = false;
+      clearTimeout(autoTimer);
+      autoTimer = null;
+      openCapWarningModal();
+      return;
+    }
+
+    const stake = state.stake;
+    const guess = state.guess;
+    const side = randomSide();
+    const isAuto = state.auto;
+
+    state.balance -= stake;
+    state.totalWagered += stake;
+    state.phase = 'flipping';
+    state.roundResult = null;
+    render();
+
+    const duration = isAuto ? 540 : 780;
+    setCoinTo(side, true, duration, () => {
+      resolveToss(side, stake, guess);
+    });
+  }
+
+  function resolveToss(side, stake, guess) {
+    const win = side === guess;
+    state.totalTosses += 1;
+    state.lastOutcome = side;
+    state.lastWin = win;
+    state.seq.push({ side, win, amount: stake });
+
+    if (win) {
+      state.balance += stake * 2;
+      const roundNet = stake - state.roundLost;
+      state.completedRounds += 1;
+      state.roundResult = { won: true, net: roundNet };
+      state.history.unshift({
+        round: state.roundNo,
+        seq: state.seq.map(x => ({ side: x.side, win: x.win })),
+        net: roundNet
+      });
+      if (state.history.length > HISTORY_LIMIT) state.history.length = HISTORY_LIMIT;
+      state.currentLoseStreak = 0;
+      state.nextRoundPending = true;
+      state.requiredBet = state.baseBet;
+      state.stake = state.baseBet;
+      state.betMode = 'martingale';
+      state.phase = 'ready';
+      render();
+      showFloat(`+${fmt(roundNet)}`, roundNet >= 0 ? 'win' : 'lose');
+      scheduleAuto(420);
+    } else {
+      state.roundLost += stake;
+      state.currentLoseStreak += 1;
+      state.maxLoseStreak = Math.max(state.maxLoseStreak, state.currentLoseStreak);
+      state.requiredBet = stake * 2;
+      state.stake = state.requiredBet;
+      state.betMode = 'martingale';
+      state.roundResult = { won: false, net: -state.roundLost };
+      state.phase = 'busy';
+      render();
+      showFloat(`-${fmt(stake)}`, 'lose');
+      busyTimer = setTimeout(() => {
+        busyTimer = null;
+        if (state.phase !== 'busy') return;
+        if (state.balance <= 0 || state.requiredBet > state.balance) {
+          handleShortage();
+        } else {
+          state.phase = 'ready';
+          state.nextRoundPending = false;
+          render();
+          scheduleAuto(360);
+        }
+      }, state.auto ? 260 : 520);
+    }
+  }
+
+  function handleShortage() {
+    state.auto = false;
+    clearTimeout(autoTimer);
+    autoTimer = null;
+    state.phase = 'blocked';
+    render();
+
+    if (!state.loanUsed) {
+      openInsufficientModal();
+    } else if (state.balance > 0) {
+      openLastChanceModal();
+    } else {
+      openBustModal();
+    }
+  }
+
+  function scheduleAuto(delay) {
+    clearTimeout(autoTimer);
+    if (!state.auto) return;
+    if (state.phase !== 'ready' || state.modalOpen) return;
+    autoTimer = setTimeout(() => {
+      autoTimer = null;
+      if (!state.auto || state.modalOpen) return;
+      if (state.phase !== 'ready') return;
+      // Auto mode always follows the martingale rule.
+      if (state.requiredBet <= state.balance) {
+        state.stake = state.requiredBet;
+        state.betMode = 'martingale';
+      }
+      if (!canAfford(state.stake)) {
+        handleShortage();
+        return;
+      }
+      toss();
+    }, delay);
+  }
+
+  function toggleAuto() {
+    if (state.modalOpen) return;
+    if (state.auto) {
+      state.auto = false;
+      clearTimeout(autoTimer);
+      autoTimer = null;
+      render();
+      return;
+    }
+    if (state.phase === 'flipping' || state.phase === 'busy' || state.phase === 'blocked') return;
+    state.auto = true;
+    if (state.phase === 'ready') {
+      if (state.requiredBet <= state.balance) {
+        state.stake = state.requiredBet;
+        state.betMode = 'martingale';
+      }
+      render();
+      scheduleAuto(160);
+    } else {
+      render();
+    }
+  }
+
+  // ---------- Modals ----------
+  function showModal(opts) {
+    state.modalOpen = true;
+    state.modalKind = opts.kind || '';
+    modal.classList.toggle('wide', !!opts.wide);
+    modalIcon.textContent = opts.icon || '!';
+    modalIcon.className = 'modal-icon' + (opts.iconClass ? ' ' + opts.iconClass : '');
+    modalTitle.textContent = opts.title || '';
+    if (opts.sub) {
+      modalSub.hidden = false;
+      modalSub.innerHTML = opts.sub;
+    } else {
+      modalSub.hidden = true;
+      modalSub.innerHTML = '';
+    }
+    modalBody.innerHTML = opts.body || '';
+    modalActions.innerHTML = '';
+    (opts.actions || []).forEach(a => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = a.kind || 'secondary';
+      b.textContent = a.label;
+      b.addEventListener('click', () => {
+        if (typeof a.onClick === 'function') a.onClick();
+      });
+      modalActions.appendChild(b);
+    });
+    overlay.classList.add('show');
+    const focusTarget = modal.querySelector('input, button');
+    if (focusTarget) setTimeout(() => focusTarget.focus(), 60);
+    render();
+  }
+
+  function closeModal() {
+    overlay.classList.remove('show');
+    state.modalOpen = false;
+    state.modalKind = null;
+    render();
+  }
+
+  function openInsufficientModal() {
+    const req = state.requiredBet;
+    const bal = state.balance;
+    const needMore = Math.max(0, req - bal);
+    const zero = bal <= 0;
+    const nextLabel = state.roundLost > 0 ? '下次翻倍需要' : '下次下注需要';
+    const title = zero ? '金币用完了' : '可用金币不足';
+    const sub = zero
+      ? '你押上了最后的金币，但硬币没有站在你这边。'
+      : (state.roundLost > 0 ? '下一注需要翻倍，手里的金币已经不够了。' : '底注已经超过当前可用金币。');
+
+    let rows = '';
+    if (!zero) {
+      rows += `<div class="mrow"><span>${nextLabel}</span><strong>${fmt(req)} 枚</strong></div>`;
+      rows += `<div class="mrow"><span>当前可用</span><strong>${fmt(bal)} 枚</strong></div>`;
+      rows += `<div class="mrow"><span>还差</span><strong class="red">${fmt(needMore)} 枚</strong></div>`;
+    } else {
+      rows += `<div class="mrow"><span>${nextLabel}</span><strong>${fmt(req)} 枚</strong></div>`;
+      rows += `<div class="mrow"><span>当前可用</span><strong class="red">0 枚</strong></div>`;
+      rows += `<div class="mrow"><span>本局已扣</span><strong class="red">${fmt(state.roundLost)} 枚</strong></div>`;
+    }
+
+    const body = `
+      <div class="rows">${rows}</div>
+      <div class="notice">每场仅可借款一次，结算时归还。借款会直接计入待还金额，不是白送的金币。</div>
+    `;
+    showModal({
+      kind: 'insufficient',
+      icon: '!',
+      iconClass: 'red',
+      title,
+      sub,
+      body,
+      actions: [
+        { label: restartLabel(), kind: 'secondary', onClick: restartRun },
+        { label: '借款 1,000,000 继续本局', kind: 'primary', onClick: takeLoan }
+      ]
+    });
+  }
+
+  function takeLoan() {
+    if (state.loanUsed) return;
+    state.balance += LOAN;
+    state.debt += LOAN;
+    state.loanUsed = true;
+    state.loanRound = state.roundNo;
+    closeModal();
+    state.phase = 'ready';
+    state.nextRoundPending = false; // stay in the current round to keep doubling
+    state.stake = state.requiredBet;
+    state.betMode = 'martingale';
+    showFloat('已借入 1,000,000 · 待还 1,000,000', 'gold');
+    render();
+    if (state.requiredBet > state.balance) {
+      state.phase = 'blocked';
+      render();
+      openLastChanceModal();
+    }
+  }
+
+  function openLastChanceModal() {
+    const req = state.requiredBet;
+    const bal = state.balance;
+    const needMore = Math.max(0, req - bal);
+    const body = `
+      <div class="rows">
+        <div class="mrow"><span>下次翻倍需要</span><strong>${fmt(req)} 枚</strong></div>
+        <div class="mrow"><span>当前可用</span><strong>${fmt(bal)} 枚</strong></div>
+        <div class="mrow"><span>还差</span><strong class="red">${fmt(needMore)} 枚</strong></div>
+        <div class="mrow"><span>已借入</span><strong class="gold">1,000,000 枚</strong></div>
+      </div>
+      <div class="notice red">每场仅可借款一次，你已经借过了，无法再借。可以押上剩余金币做最后一搏，或者到此为止。</div>
+    `;
+    showModal({
+      kind: 'lastchance',
+      icon: '!',
+      iconClass: 'red',
+      title: '资金链断裂',
+      sub: '翻倍的路走到头了。',
+      body,
+      actions: [
+        { label: restartLabel(), kind: 'secondary', onClick: restartRun },
+        { label: `全押 ${fmt(bal)} · 最后一搏`, kind: 'danger', onClick: goAllInLastChance }
+      ]
+    });
+  }
+
+  function goAllInLastChance() {
+    closeModal();
+    state.phase = 'ready';
+    state.stake = state.balance;
+    state.betMode = 'allin';
+    state.nextRoundPending = false;
+    render();
+  }
+
+  function openBustModal() {
+    const sn = sessionNet();
+    const body = `
+      <div class="rows">
+        <div class="mrow"><span>总抛掷次数</span><strong>${fmt(state.totalTosses)} 次</strong></div>
+        <div class="mrow"><span>完成局数</span><strong>${fmt(state.completedRounds)} 局</strong></div>
+        <div class="mrow"><span>本场最长连败</span><strong class="red">${fmt(state.maxLoseStreak)} 次</strong></div>
+        <div class="mrow"><span>可用金币</span><strong class="red">0 枚</strong></div>
+        <div class="mrow"><span>待还借款</span><strong class="red">${fmt(state.debt)} 枚</strong></div>
+        <div class="mrow"><span>本场净额</span><strong class="red">${fmtSigned(sn)} 枚</strong></div>
+      </div>
+      <div class="quote">你赢了很多次，每次只多赚一点点；一次足够长的连败，就把之前的全部拿了回去。<br>这不是运气不好，这是倍投法的终点。</div>
+    `;
+    showModal({
+      kind: 'bust',
+      icon: '×',
+      iconClass: 'red',
+      title: '金币用完了',
+      sub: state.debt > 0 ? '借来的 1,000,000 枚，也没能等到那个正面。' : '这一局，硬币没有站到你这边。',
+      body,
+      actions: [
+        { label: restartLabel(), kind: 'primary', onClick: restartRun }
+      ]
+    });
+  }
+
+  function openSettleModal() {
+    state.auto = false;
+    clearTimeout(autoTimer);
+    autoTimer = null;
+    const nw = netWorth();
+    const sn = sessionNet();
+    const keep = keepable();
+    const tone = keep > 0 ? 'green' : 'red';
+    const headline = `可保留 ${fmt(keep)} 枚`;
+    let sub;
+    if (sn > 0 && state.debt > 0) sub = '你还清了借款，还带着利润离场。';
+    else if (sn > 0) sub = '你带着利润离场。只要继续玩，倍投的终点仍然是爆仓。';
+    else if (sn === 0) sub = '不赚不亏，至少你停下来了。';
+    else if (state.debt > 0) sub = `可用金币 ${fmt(state.balance)} 枚，先还 ${fmt(state.debt)} 枚借款。`;
+    else sub = '止损离场，也是一种胜利。';
+
+    const body = `
+      <div class="big-result ${tone}">${headline}</div>
+      <div class="rows">
+        <div class="mrow"><span>可用金币</span><strong>${fmt(state.balance)} 枚</strong></div>
+        <div class="mrow"><span>待还借款</span><strong class="${state.debt > 0 ? 'red' : ''}">${fmt(state.debt)} 枚</strong></div>
+        <div class="mrow"><span>净资产</span><strong>${fmt(nw)} 枚</strong></div>
+        <div class="mrow"><span>结算可保留</span><strong class="${keep > 0 ? 'green' : 'red'}">${fmt(keep)} 枚</strong></div>
+        <div class="mrow"><span>完成局数</span><strong>${fmt(state.completedRounds)} 局</strong></div>
+        <div class="mrow"><span>总抛掷次数</span><strong>${fmt(state.totalTosses)} 次</strong></div>
+        <div class="mrow"><span>最长连败</span><strong>${fmt(state.maxLoseStreak)} 次</strong></div>
+        <div class="mrow"><span>累计下注</span><strong>${fmt(state.totalWagered)} 枚</strong></div>
+      </div>
+      <div class="quote">${sub} 确认结算后，可保留金币 = 净资产（可用金币扣除待还借款），并带入下一场。</div>
+    `;
+    showModal({
+      kind: 'settle',
+      icon: '¥',
+      iconClass: keep > 0 ? 'green' : 'red',
+      title: '收手结算',
+      sub,
+      body,
+      actions: [
+        { label: '继续本局', kind: 'secondary', onClick: closeModal },
+        { label: keep > 0 ? `确认结算 · 保留 ${fmt(keep)} 枚` : '确认结算', kind: 'primary', onClick: finalizeSettlement }
+      ]
+    });
+  }
+
+  function openHistoryModal() {
+    let html;
+    if (state.history.length === 0 && state.seq.length === 0) {
+      html = `<div class="empty">还没有完成的局。<br>抛一次硬币，记录就会出现在这里。</div>`;
+    } else {
+      html = '<div class="history-list">';
+      if (state.seq.length > 0 && !state.nextRoundPending) {
+        const cap = 20;
+        const shown = state.seq.slice(-cap);
+        html += `<div class="hist-row hist-current">
+          <div class="hist-round">第 ${state.roundNo} 局</div>
+          <div class="hist-seq">${state.seq.length > cap ? `<span class="tokens-empty">…前 ${state.seq.length - cap} 次</span>` : ''}${shown.map(t => `<span class="token ${t.side === 'tails' ? 'tails' : ''} ${t.win ? 'win' : 'lose'}">${sideShort(t.side)}</span>`).join('')}<span class="token" style="background:rgba(255,255,255,.08);color:#cbd5e1">?</span></div>
+          <div class="hist-net lose">-${fmt(state.roundLost)}</div>
+        </div>`;
+      }
+      state.history.forEach(h => {
+        const cap = 20;
+        const shown = h.seq.slice(-cap);
+        html += `<div class="hist-row">
+          <div class="hist-round">第 ${fmt(h.round)} 局</div>
+          <div class="hist-seq">${h.seq.length > cap ? `<span class="tokens-empty">…前 ${h.seq.length - cap} 次</span>` : ''}${shown.map(t => `<span class="token ${t.side === 'tails' ? 'tails' : ''} ${t.win ? 'win' : 'lose'}">${sideShort(t.side)}</span>`).join('')}</div>
+          <div class="hist-net ${h.net >= 0 ? 'win' : 'lose'}">${fmtSigned(h.net)}</div>
+        </div>`;
+      });
+      html += '</div>';
+    }
+    showModal({
+      kind: 'history',
+      icon: '≡',
+      title: '游戏记录',
+      sub: '正反面记录 · 按局查看',
+      body: html,
+      wide: true,
+      actions: [{ label: '关闭', kind: 'secondary', onClick: closeModal }]
+    });
+  }
+
+  function openRulesModal() {
+    const body = `
+      <div class="rule-block">
+        <div class="rule-item"><div class="rule-num">1</div><p><b>硬币公平。</b>每次抛掷，正面和反面各 50%，上一次结果不会影响下一次。</p></div>
+        <div class="rule-item"><div class="rule-num">2</div><p><b>倍投法。</b>每局从你设置的底注开始。猜错就输掉本注，下一注翻倍；只要赢一次，就把之前输的拿回来，并净赚一个底注。</p></div>
+        <div class="rule-item"><div class="rule-num">3</div><p><b>本金有限。</b>10 万本金、底注 1 万时，最多只扛得住 3 次连败。之后要么借 100 万继续，要么离场。</p></div>
+        <div class="rule-item"><div class="rule-num">4</div><p><b>借款要还。</b>每场只能借一次 1,000,000，结算时从金币里扣。它只是把爆仓往后推，并没有改变 50%。</p></div>
+        <div class="rule-item"><div class="rule-num">5</div><p><b>单局上限。</b>点击右侧"单局投入 / 上限"可设置提醒线。本局已投入加上下一注将超过上限时，会先提醒你，再决定是否继续。</p></div>
+        <div class="rule-item"><div class="rule-num">6</div><p><b>结算保留。</b>收手结算时，可保留金币 = 可用金币 − 待还借款，最低为 0，并作为下一场的本金；归零时才重新发放 100,000。刷新页面也会保留金库里的金币。</p></div>
+      </div>
+      <div class="formula">
+        一局开头连输 <code>n</code> 次的概率 = <code>1 / 2ⁿ</code><br>
+        连输 10 次：<code>1 / 1,024</code>　连输 16 次：<code>1 / 65,536</code><br>
+        玩得越久，撞上长连败的概率越接近 <code>1</code>。
+      </div>
+      <div class="quote">期望收益是 0，但爆仓风险不是 0。最容易骗过自己的，往往是过去的成功。</div>
+    `;
+    showModal({
+      kind: 'rules',
+      icon: '?',
+      title: '规则与概率',
+      body,
+      wide: true,
+      actions: [{ label: '知道了', kind: 'primary', onClick: closeModal }]
+    });
+  }
+
+  function openBaseBetModal() {
+    const presets = [1000, 5000, 10000, 20000, 50000];
+    const quick = presets.map(v => `<button type="button" data-val="${v}">${fmt(v)}</button>`).join('');
+    const body = `
+      <div class="custom-input-wrap">
+        <input class="custom-input" id="baseInput" type="text" inputmode="numeric" autocomplete="off" value="${state.baseBet}" aria-label="每局基础注">
+        <div class="custom-quick">${quick}</div>
+        <div class="modal-error" id="baseError"></div>
+      </div>
+      <div class="notice">底注范围 1 ~ 1,000,000 枚。只影响下一局；如果底注超过可用金币，下一局会触发金币不足提示。</div>
+    `;
+    showModal({
+      kind: 'base',
+      icon: '底',
+      title: '设置每局底注',
+      sub: '每局从这个金额开始，输了翻倍。',
+      body,
+      actions: [
+        { label: '取消', kind: 'secondary', onClick: closeModal },
+        {
+          label: '确定', kind: 'primary',
+          onClick: () => {
+            const input = el('baseInput');
+            const err = el('baseError');
+            const raw = (input.value || '').replace(/[^\d]/g, '');
+            const val = Number(raw);
+            if (!raw || !Number.isFinite(val) || val < 1) {
+              err.textContent = '底注至少为 1 枚。';
+              return;
+            }
+            if (val > 1000000) {
+              err.textContent = '底注最多为 1,000,000 枚。';
+              return;
+            }
+            state.baseBet = Math.floor(val);
+            meta.baseBet = state.baseBet;
+            saveMeta();
+            if (state.nextRoundPending || (state.roundLost === 0 && state.seq.length === 0)) {
+              state.requiredBet = state.baseBet;
+              state.stake = state.baseBet;
+              state.betMode = 'martingale';
+            }
+            closeModal();
+            render();
+          }
+        }
+      ]
+    });
+    const input = el('baseInput');
+    if (input) {
+      setTimeout(() => { input.focus(); input.select(); }, 70);
+      input.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const primary = modalActions.querySelector('.primary');
+          if (primary) primary.click();
+        }
+      });
+      input.addEventListener('input', () => {
+        const clean = input.value.replace(/[^\d]/g, '');
+        if (input.value !== clean) input.value = clean;
+      });
+    }
+    modalBody.querySelectorAll('[data-val]').forEach(b => {
+      b.addEventListener('click', () => {
+        if (!input) return;
+        input.value = b.dataset.val;
+        input.focus();
+      });
+    });
+  }
+
+  function openCapModal() {
+    const presets = [50000, 100000, 200000, 500000, 1000000];
+    const quick = presets.map(v => `<button type="button" data-val="${v}">${fmt(v)}</button>`).join('');
+    const body = `
+      <div class="custom-input-wrap">
+        <input class="custom-input" id="capInput" type="text" inputmode="numeric" autocomplete="off" value="${state.roundCap}" aria-label="单局投入上限">
+        <div class="custom-quick">${quick}</div>
+        <div class="modal-error" id="capError"></div>
+      </div>
+      <div class="notice">单局投入 = 本局已经输掉的金币 + 下一注。合计超过上限时，抛硬币前会先提醒你。上限只是提醒，不会自动阻止下注。</div>
+    `;
+    showModal({
+      kind: 'cap',
+      icon: '限',
+      title: '设置单局投入上限',
+      sub: '给这一局设一个提醒线。',
+      body,
+      actions: [
+        { label: '取消', kind: 'secondary', onClick: closeModal },
+        {
+          label: '确定', kind: 'primary',
+          onClick: () => {
+            const input = el('capInput');
+            const err = el('capError');
+            const raw = (input.value || '').replace(/[^\d]/g, '');
+            const val = Number(raw);
+            if (!raw || !Number.isFinite(val) || val < 1000) {
+              err.textContent = '上限至少为 1,000 枚。';
+              return;
+            }
+            if (val > 10000000) {
+              err.textContent = '上限最多为 10,000,000 枚。';
+              return;
+            }
+            state.roundCap = Math.floor(val);
+            state.capWarned = false;
+            meta.roundCap = state.roundCap;
+            saveMeta();
+            closeModal();
+            render();
+          }
+        }
+      ]
+    });
+    const input = el('capInput');
+    if (input) {
+      setTimeout(() => { input.focus(); input.select(); }, 70);
+      input.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const primary = modalActions.querySelector('.primary');
+          if (primary) primary.click();
+        }
+      });
+      input.addEventListener('input', () => {
+        const clean = input.value.replace(/[^\d]/g, '');
+        if (input.value !== clean) input.value = clean;
+      });
+    }
+    modalBody.querySelectorAll('[data-val]').forEach(b => {
+      b.addEventListener('click', () => {
+        if (!input) return;
+        input.value = b.dataset.val;
+        input.focus();
+      });
+    });
+  }
+
+  function openCapWarningModal() {
+    const projected = state.roundLost + state.stake;
+    const over = Math.max(0, projected - state.roundCap);
+    const body = `
+      <div class="rows">
+        <div class="mrow"><span>本局已投入</span><strong>${fmt(state.roundLost)} 枚</strong></div>
+        <div class="mrow"><span>本次投入</span><strong>${fmt(state.stake)} 枚</strong></div>
+        <div class="mrow"><span>合计投入</span><strong class="red">${fmt(projected)} 枚</strong></div>
+        <div class="mrow"><span>单局上限</span><strong>${fmt(state.roundCap)} 枚</strong></div>
+        <div class="mrow"><span>超过上限</span><strong class="red">${fmt(over)} 枚</strong></div>
+      </div>
+      <div class="notice red">这是你自己设置的提醒线。收手结算可以保留当前金币（优先归还借款）；仍然继续会继续扩大本局风险。</div>
+    `;
+    showModal({
+      kind: 'capwarn',
+      icon: '!',
+      iconClass: 'red',
+      title: '单局投入将超过上限',
+      sub: '先停一下，决定要不要继续。',
+      body,
+      actions: [
+        { label: '收手结算', kind: 'secondary', onClick: openSettleModal },
+        {
+          label: '仍然继续', kind: 'danger',
+          onClick: () => {
+            state.capWarned = true;
+            closeModal();
+            toss(true);
+          }
+        }
+      ]
+    });
+  }
+
+  function openCustomModal() {
+    const max = state.balance;
+    const presets = [10000, 20000, 50000, 100000].filter(v => v <= max);
+    const quick = presets.map(v => `<button type="button" data-val="${v}" ${v > max ? 'disabled' : ''}>${fmt(v)}</button>`).join('');
+    const body = `
+      <div class="custom-input-wrap">
+        <input class="custom-input" id="customInput" type="text" inputmode="numeric" autocomplete="off" value="${state.stake}" aria-label="自定义下注金额">
+        <div class="custom-quick">${quick}</div>
+        <div class="modal-error" id="customError"></div>
+      </div>
+      <div class="notice">当前可用 ${fmt(max)} 枚。输入 1 到 ${fmt(max)} 之间的整数。</div>
+    `;
+    showModal({
+      kind: 'custom',
+      icon: '✎',
+      title: '自定义下注',
+      sub: '想押多少，自己决定。',
+      body,
+      actions: [
+        { label: '取消', kind: 'secondary', onClick: closeModal },
+        {
+          label: '确定', kind: 'primary',
+          onClick: () => {
+            const input = el('customInput');
+            const err = el('customError');
+            const raw = (input.value || '').replace(/[^\d]/g, '');
+            const val = Number(raw);
+            if (!raw || !Number.isFinite(val) || val < 1) {
+              err.textContent = '请输入大于 0 的金币数。';
+              return;
+            }
+            if (val > max) {
+              err.textContent = `最多只能押 ${fmt(max)} 枚。`;
+              return;
+            }
+            state.stake = Math.floor(val);
+            state.betMode = 'custom';
+            closeModal();
+            render();
+          }
+        }
+      ]
+    });
+    const input = el('customInput');
+    if (input) {
+      setTimeout(() => { input.focus(); input.select(); }, 70);
+      input.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const primary = modalActions.querySelector('.primary');
+          if (primary) primary.click();
+        }
+      });
+      input.addEventListener('input', () => {
+        const clean = input.value.replace(/[^\d]/g, '');
+        if (input.value !== clean) input.value = clean;
+      });
+    }
+    modalBody.querySelectorAll('[data-val]').forEach(b => {
+      b.addEventListener('click', () => {
+        if (!input) return;
+        input.value = b.dataset.val;
+        input.focus();
+      });
+    });
+  }
+
+  function keepable() {
+    return Math.max(0, Math.floor(netWorth()));
+  }
+  function beginSession(startCoins, message) {
+    clearTimers();
+    const start = Math.max(1, Math.floor(Number(startCoins) || 0));
+    const base = Math.max(1, Math.min(meta.baseBet, start));
+    meta.baseBet = base;
+    meta.bankroll = start;
+    saveMeta();
+    state = freshState(start, base, meta.roundCap);
+    prevBalance = state.balance;
+    setCoinTo('heads', false);
+    closeModal();
+    render();
+    if (message) showFloat(message, 'gold');
+  }
+  // 收手结算：把净资产（扣除借款）存入金库，并开下一场
+  function finalizeSettlement() {
+    clearTimers();
+    state.auto = false;
+    state.phase = 'settled';
+    const keep = keepable();
+    meta.sessions += 1;
+    if (keep > meta.bestBankroll) meta.bestBankroll = keep;
+    meta.bankroll = keep;
+    saveMeta();
+    render();
+    openSettlementResult(keep);
+  }
+  function openSettlementResult(keep) {
+    const fresh = keep < 1;
+    const body = `
+      <div class="big-result ${keep > 0 ? 'green' : 'red'}">${fmt(keep)} 枚</div>
+      <div class="rows">
+        <div class="mrow"><span>可用金币</span><strong>${fmt(state.balance)} 枚</strong></div>
+        <div class="mrow"><span>待还借款</span><strong class="${state.debt > 0 ? 'red' : ''}">${fmt(state.debt)} 枚</strong></div>
+        <div class="mrow"><span>本场净额</span><strong class="${sessionNet() < 0 ? 'red' : ''}">${fmtSigned(sessionNet())} 枚</strong></div>
+        <div class="mrow"><span>历史最高保留</span><strong>${fmt(meta.bestBankroll)} 枚</strong></div>
+      </div>
+      <div class="quote">${fresh
+        ? '净资产为 0，没有可以保留的金币。下一场将重新发放 100,000 枚本金。'
+        : `已存入金库。下一场以 ${fmt(keep)} 枚本金开始${state.debt > 0 ? '（借款已优先归还）' : ''}。`}</div>
+    `;
+    showModal({
+      kind: 'settled',
+      icon: '¥',
+      iconClass: keep > 0 ? 'green' : 'red',
+      title: '已收手结算',
+      sub: '本场到此为止，金币已结算。',
+      body,
+      actions: [
+        { label: '开始下一场', kind: 'primary', onClick: () => beginSession(fresh ? INITIAL : keep) }
+      ]
+    });
+  }
+  // 中途重开：同样只保留净资产，归零才重发本金
+  function restartRun() {
+    const keep = keepable();
+    beginSession(keep > 0 ? keep : INITIAL, keep > 0 ? `已保留 ${fmt(keep)} 枚 · 重新挑战` : '本金归零 · 重新发放 100,000');
+  }
+  function restartLabel() {
+    const keep = keepable();
+    return keep > 0 ? `收手重开 · 保留 ${fmt(keep)}` : '重新挑战';
+  }
+
+  // ---------- Button handlers ----------
+  $['tossBtn'].addEventListener('click', () => toss());
+  $['autoBtn'].addEventListener('click', toggleAuto);
+  $['historyBtn'].addEventListener('click', openHistoryModal);
+  $['rulesBtn'].addEventListener('click', openRulesModal);
+  $['settleBtn'].addEventListener('click', openSettleModal);
+
+  $['martingaleBtn'].addEventListener('click', () => {
+    if (!canControl()) return;
+    if (!canAfford(state.requiredBet)) {
+      handleShortage();
+      return;
+    }
+    state.stake = state.requiredBet;
+    state.betMode = 'martingale';
+    render();
+  });
+
+  $['baseBtn'].addEventListener('click', () => {
+    if (!canControl()) return;
+    openBaseBetModal();
+  });
+
+  $['capBtn'].addEventListener('click', () => {
+    if (state.modalOpen || isBusyPhase()) return;
+    openCapModal();
+  });
+
+  $['customBtn'].addEventListener('click', () => {
+    if (!canControl()) return;
+    openCustomModal();
+  });
+
+  $['allinBtn'].addEventListener('click', () => {
+    if (!canControl()) return;
+    state.stake = state.balance;
+    state.betMode = 'allin';
+    render();
+  });
+
+  [$['guessHeads'], $['guessTails']].forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!canControl() || isBusyPhase()) return;
+      state.guess = btn.dataset.guess;
+      render();
+    });
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.code === 'Space' && !state.modalOpen) {
+      const t = e.target;
+      const tag = t && t.tagName ? t.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'button') return;
+      e.preventDefault();
+      if (state.auto) return;
+      toss();
+    }
+    if (e.key === 'Escape' && state.modalOpen) {
+      if (['history', 'rules', 'custom', 'base', 'settle'].includes(state.modalKind)) closeModal();
+    }
+  });
+
+  // Prevent accidental double-tap zoom on mobile buttons
+  document.addEventListener('dblclick', e => {
+    if (e.target && e.target.closest && e.target.closest('button')) e.preventDefault();
+  }, { passive: false });
+
+  // Initial render
+  setCoinTo('heads', false);
+  render();
+})();
+</script>
+</body>
+</html>
